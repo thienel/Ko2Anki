@@ -216,8 +216,9 @@
                 android:padding="10dp" />
         </LinearLayout>
 
-        <!-- Export Row: Export + Dừng (2 columns) -->
+        <!-- Export Row -->
         <LinearLayout
+            android:id="@+id/layoutExportRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
@@ -229,22 +230,9 @@
                 android:layout_width="0dp"
                 android:layout_height="56dp"
                 android:layout_weight="1"
-                android:layout_marginEnd="6dp"
                 android:text="Xuất từ vựng"
                 android:drawableStart="@drawable/ic_export"
                 android:drawablePadding="6dp" />
-
-            <Button
-                android:id="@+id/btnStopExport"
-                style="@style/BtnFilled"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
-                android:layout_marginStart="6dp"
-                android:text="Dừng"
-                android:drawableStart="@drawable/ic_stop"
-                android:drawablePadding="6dp"
-                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Progress Bar -->

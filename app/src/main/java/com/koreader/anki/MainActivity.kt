@@ -37,8 +37,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var layoutKeyInput: LinearLayout
     private lateinit var btnSaveKey: Button
     private lateinit var spinnerBooks: Spinner
+    private lateinit var layoutExportRow: LinearLayout
     private lateinit var btnExport: Button
-    private lateinit var btnStopExport: Button
     private lateinit var layoutProgress: LinearLayout
     private lateinit var progressBar: ProgressBar
     private lateinit var tvProgress: TextView
@@ -80,8 +80,8 @@ class MainActivity : AppCompatActivity() {
         layoutKeyInput = findViewById(R.id.layoutKeyInput)
         btnSaveKey = findViewById(R.id.btnSaveKey)
         spinnerBooks = findViewById(R.id.spinnerBooks)
+        layoutExportRow = findViewById(R.id.layoutExportRow)
         btnExport = findViewById(R.id.btnExport)
-        btnStopExport = findViewById(R.id.btnStopExport)
         layoutProgress = findViewById(R.id.layoutProgress)
         progressBar = findViewById(R.id.progressBar)
         tvProgress = findViewById(R.id.tvProgress)
@@ -97,8 +97,7 @@ class MainActivity : AppCompatActivity() {
 
         btnToggleKey.setOnClickListener { toggleKeyInput() }
         btnSaveKey.setOnClickListener { saveApiKey() }
-        btnExport.setOnClickListener { startExport() }
-        btnStopExport.setOnClickListener { stopExport() }
+        btnExport.setOnClickListener { toggleExport() }
         btnOpenAnki.setOnClickListener { openInAnkiDroid() }
         btnNewExport.setOnClickListener { resetToExportState(); startExport() }
         btnClearCache.setOnClickListener { clearCache() }
@@ -218,23 +217,29 @@ class MainActivity : AppCompatActivity() {
 
     private fun resetToExportState() {
         layoutOpenAnki.visibility = View.GONE
-        btnExport.visibility = View.VISIBLE
+        layoutExportRow.visibility = View.VISIBLE
+        btnExport.text = "Xuất từ vựng"
+        btnExport.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_export, 0, 0, 0)
         layoutProgress.visibility = View.GONE
         progressBar.progress = 0
         tvProgress.text = "0%"
     }
 
-    private fun stopExport() {
-        exportJob?.cancel()
-        btnStopExport.visibility = View.GONE
-        btnExport.visibility = View.VISIBLE
-        log("✕ Đã dừng xuất")
+    private fun toggleExport() {
+        if (exportJob?.isActive == true) {
+            exportJob?.cancel()
+            btnExport.text = "Xuất từ vựng"
+            btnExport.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_export, 0, 0, 0)
+            log("✕ Đã dừng xuất")
+            return
+        }
+        startExport()
     }
 
     private fun startExport() {
-        // Show stop button, hide export button
-        btnExport.visibility = View.GONE
-        btnStopExport.visibility = View.VISIBLE
+        // Toggle export button to "Dừng"
+        btnExport.text = "Dừng xuất"
+        btnExport.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_stop, 0, 0, 0)
         layoutOpenAnki.visibility = View.GONE
         layoutProgress.visibility = View.VISIBLE
         progressBar.progress = 0
@@ -312,9 +317,8 @@ class MainActivity : AppCompatActivity() {
                     log("▶ Lưu tại: ${outputFile.absolutePath}")
                     log("▶ ${words.size} thẻ, ${outputFile.length() / 1024} KB")
 
-                    // Show Anki row, hide export/stop
-                    btnStopExport.visibility = View.GONE
-                    btnExport.visibility = View.GONE
+                    // Hide export row, show Anki row below progress bar
+                    layoutExportRow.visibility = View.GONE
                     layoutOpenAnki.visibility = View.VISIBLE
 
                     refreshUI()
@@ -332,8 +336,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun resetExportBtn() {
         runOnUiThread {
-            btnStopExport.visibility = View.GONE
-            btnExport.visibility = View.VISIBLE
+            btnExport.text = "Xuất từ vựng"
+            btnExport.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_export, 0, 0, 0)
         }
     }
 
