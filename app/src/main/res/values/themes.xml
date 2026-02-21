@@ -30,7 +30,7 @@
         <item name="cornerRadius">6dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="backgroundTint">#FFFFFF</item>
+        <item name="backgroundTint">@color/btn_outline_bg</item>
         <item name="iconTint">#000000</item>
     </style>
 </resources>
