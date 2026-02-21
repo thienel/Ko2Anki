@@ -275,7 +275,7 @@ class MainActivity : AppCompatActivity() {
                     if (!isActive) break
                     w.dict = dictApi.lookup(w.word, mwKey)
                     val d = w.dict
-                    val audioTag = if (d.audioUrl.isNotBlank()) "🔊" else "🔇"
+                    val audioTag = if (d.audioUrl.isNotBlank()) "[audio ✓]" else "[audio ✗]"
                     uiLog("  [${i + 1}/${words.size}] ${w.word} — ${d.source} $audioTag")
                     if (dictApi.lastError.isNotBlank() && i < 3) {
                         uiLog("    ⚠ ${dictApi.lastError}")
