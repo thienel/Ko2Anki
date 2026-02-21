@@ -330,13 +330,28 @@ private fun insertDeck(db: SQLiteDatabase, deckId: Long, deckName: String) {
     }
 
     private fun downloadFile(urlStr: String, dest: File) {
-        val conn = URL(urlStr).openConnection()
+        val conn = URL(urlStr).openConnection() as java.net.HttpURLConnection
         conn.connectTimeout = 10000
         conn.readTimeout = 10000
-        conn.getInputStream().use { input ->
+        conn.instanceFollowRedirects = true
+
+        val code = conn.responseCode
+        if (code != 200) {
+            conn.disconnect()
+            throw IOException("HTTP $code for $urlStr")
+        }
+
+        conn.inputStream.use { input ->
             FileOutputStream(dest).use { output ->
                 input.copyTo(output)
             }
+        }
+        conn.disconnect()
+
+        // Verify file is not empty
+        if (dest.length() == 0L) {
+            dest.delete()
+            throw IOException("Empty audio file for $urlStr")
         }
     }
 }
