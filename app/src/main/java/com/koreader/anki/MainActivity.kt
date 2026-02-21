@@ -267,12 +267,16 @@ class MainActivity : AppCompatActivity() {
                 uiLog("▶ Đang tra từ điển...")
                 if (mwKey.isBlank()) {
                     uiLog("ℹ Chưa có MW key, đang dùng Free Dictionary API")
+                } else {
+                    uiLog("ℹ Dùng Merriam-Webster API (key: ${mwKey.take(8)}...)")
                 }
 
                 for ((i, w) in words.withIndex()) {
                     if (!isActive) break
-                    uiLog("  [${i + 1}/${words.size}] ${w.word}")
                     w.dict = dictApi.lookup(w.word, mwKey)
+                    val d = w.dict
+                    val audioTag = if (d.audioUrl.isNotBlank()) "🔊" else "🔇"
+                    uiLog("  [${i + 1}/${words.size}] ${w.word} — ${d.source} $audioTag")
                     if (i % 10 == 0) dictApi.saveCache()
                     if (i % 3 == 0) delay(300)
 

@@ -14,7 +14,8 @@ data class DictResult(
     val ipa: String = "",
     val partOfSpeech: String = "",
     val example: String = "",
-    val audioUrl: String = ""
+    val audioUrl: String = "",
+    val source: String = ""
 )
 
 class DictionaryApi(private val context: Context) {
@@ -54,25 +55,33 @@ class DictionaryApi(private val context: Context) {
 
     fun lookup(word: String, mwKey: String): DictResult {
         val key = word.lowercase().trim()
-        cache[key]?.let { return it }
+        cache[key]?.let { return it.copy(source = "cache") }
 
         var result: DictResult? = null
+        var source = "none"
 
         // 1. Merriam-Webster
         if (mwKey.isNotBlank()) {
             try {
                 result = lookupMW(key, mwKey)
+                if (result != null && result.definition.isNotBlank()) {
+                    source = "MW"
+                }
             } catch (_: Exception) {}
         }
 
         // 2. Fallback: Free Dictionary
         if (result == null || result.definition.isBlank()) {
             try {
-                result = lookupFreeDict(key)
+                val fdResult = lookupFreeDict(key)
+                if (fdResult != null && fdResult.definition.isNotBlank()) {
+                    result = fdResult
+                    source = "FreeDict"
+                }
             } catch (_: Exception) {}
         }
 
-        val final = result ?: DictResult()
+        val final = (result ?: DictResult()).copy(source = source)
         cache[key] = final
         return final
     }
