@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "KoReaderAnki"
+rootProject.name = "Ko2Anki"
 include(":app")

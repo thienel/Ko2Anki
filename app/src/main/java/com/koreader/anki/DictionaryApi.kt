@@ -234,7 +234,7 @@ class DictionaryApi(private val context: Context) {
     private fun httpGet(urlStr: String): String? {
         val conn = URL(urlStr).openConnection() as HttpURLConnection
         conn.requestMethod = "GET"
-        conn.setRequestProperty("User-Agent", "KoReaderAnki/1.0")
+        conn.setRequestProperty("User-Agent", "Ko2Anki/1.0")
         conn.connectTimeout = 10000
         conn.readTimeout = 10000
 
