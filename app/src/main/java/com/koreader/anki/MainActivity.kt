@@ -38,7 +38,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnSaveKey: Button
     private lateinit var spinnerBooks: Spinner
     private lateinit var btnExport: Button
+    private lateinit var btnStopExport: Button
+    private lateinit var layoutProgress: LinearLayout
+    private lateinit var progressBar: ProgressBar
+    private lateinit var tvProgress: TextView
+    private lateinit var layoutOpenAnki: LinearLayout
     private lateinit var btnOpenAnki: Button
+    private lateinit var btnNewExport: Button
     private lateinit var btnClearCache: Button
     private lateinit var btnRefresh: Button
     private lateinit var layoutLogHeader: LinearLayout
@@ -75,7 +81,13 @@ class MainActivity : AppCompatActivity() {
         btnSaveKey = findViewById(R.id.btnSaveKey)
         spinnerBooks = findViewById(R.id.spinnerBooks)
         btnExport = findViewById(R.id.btnExport)
+        btnStopExport = findViewById(R.id.btnStopExport)
+        layoutProgress = findViewById(R.id.layoutProgress)
+        progressBar = findViewById(R.id.progressBar)
+        tvProgress = findViewById(R.id.tvProgress)
+        layoutOpenAnki = findViewById(R.id.layoutOpenAnki)
         btnOpenAnki = findViewById(R.id.btnOpenAnki)
+        btnNewExport = findViewById(R.id.btnNewExport)
         btnClearCache = findViewById(R.id.btnClearCache)
         btnRefresh = findViewById(R.id.btnRefresh)
         layoutLogHeader = findViewById(R.id.layoutLogHeader)
@@ -85,10 +97,12 @@ class MainActivity : AppCompatActivity() {
 
         btnToggleKey.setOnClickListener { toggleKeyInput() }
         btnSaveKey.setOnClickListener { saveApiKey() }
-        btnExport.setOnClickListener { toggleExport() }
+        btnExport.setOnClickListener { startExport() }
+        btnStopExport.setOnClickListener { stopExport() }
         btnOpenAnki.setOnClickListener { openInAnkiDroid() }
+        btnNewExport.setOnClickListener { resetToExportState(); startExport() }
         btnClearCache.setOnClickListener { clearCache() }
-        btnRefresh.setOnClickListener { refreshUI(); log("-- Refreshed --") }
+        btnRefresh.setOnClickListener { refreshUI(); log("-- Đã làm mới --") }
         layoutLogHeader.setOnClickListener { toggleLog() }
     }
 
@@ -117,7 +131,7 @@ class MainActivity : AppCompatActivity() {
     private fun toggleKeyInput() {
         keyInputVisible = !keyInputVisible
         layoutKeyInput.visibility = if (keyInputVisible) View.VISIBLE else View.GONE
-        btnToggleKey.text = if (keyInputVisible) "An" else "Thay doi API Key"
+        btnToggleKey.text = if (keyInputVisible) "Ẩn" else "Thay đổi API Key"
     }
 
     private fun toggleLog() {
@@ -141,45 +155,45 @@ class MainActivity : AppCompatActivity() {
     private fun refreshUI() {
         // DB
         if (vocabReader.exists()) {
-            tvDbStatus.text = "DB: OK"
+            tvDbStatus.text = "Cơ sở dữ liệu: Đã kết nối"
         } else {
-            tvDbStatus.text = "DB: Khong tim thay tai $DB_PATH"
+            tvDbStatus.text = "Cơ sở dữ liệu: Không tìm thấy tại $DB_PATH"
         }
 
         // Stats
         val stats = vocabReader.getStats()
         if (stats != null) {
             tvStats.text = buildString {
-                append("Tong tu: ${stats.totalWords}\n")
-                append("Da review: ${stats.reviewedWords}\n")
-                append("So sach: ${stats.bookCount}\n")
-                append("Tu dau tien: ${stats.firstDate}\n")
-                append("Tu moi nhat: ${stats.lastDate}\n")
-                append("Cache tu dien: ${dictApi.cacheSize()} tu")
+                append("Tổng từ: ${stats.totalWords}\n")
+                append("Đã ôn tập: ${stats.reviewedWords}\n")
+                append("Số sách: ${stats.bookCount}\n")
+                append("Từ đầu tiên: ${stats.firstDate}\n")
+                append("Từ mới nhất: ${stats.lastDate}\n")
+                append("Bộ nhớ đệm từ điển: ${dictApi.cacheSize()} từ")
             }
         } else {
-            tvStats.text = "Khong doc duoc DB"
+            tvStats.text = "Không đọc được cơ sở dữ liệu"
         }
 
         // MW Key
         val key = prefs.getString("mw_key", "") ?: ""
         if (key.isNotBlank()) {
-            tvMwStatus.text = "[OK] Key da luu (${key.take(8)}...)"
+            tvMwStatus.text = "✓ Đã lưu key (${key.take(8)}...)"
             etApiKey.setText(key)
         } else {
-            tvMwStatus.text = "[!] Chua co key -- dung Free Dictionary API\nDang ky mien phi: dictionaryapi.com/register"
+            tvMwStatus.text = "⚠ Chưa có key — đang dùng Free Dictionary API\nĐăng ký miễn phí: dictionaryapi.com/register"
         }
 
         // Books
         val books = vocabReader.getBooks()
-        val bookNames = mutableListOf("Tat ca")
+        val bookNames = mutableListOf("Tất cả")
         bookNames.addAll(books.map { "${it.name} (${it.wordCount})" })
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, bookNames)
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         spinnerBooks.adapter = adapter
 
         // Cache button text
-        btnClearCache.text = "Xoa cache (${dictApi.cacheSize()})"
+        btnClearCache.text = "Xoá bộ nhớ đệm (${dictApi.cacheSize()})"
     }
 
     // ── Actions ──
@@ -187,60 +201,68 @@ class MainActivity : AppCompatActivity() {
     private fun saveApiKey() {
         val key = etApiKey.text.toString().trim()
         if (key.isBlank()) {
-            log("[!] Key trong")
+            log("⚠ Key trống")
             return
         }
         prefs.edit().putString("mw_key", key).apply()
-        log("[OK] Da luu MW API key")
+        log("✓ Đã lưu MW API key")
         toggleKeyInput()
         refreshUI()
     }
 
     private fun clearCache() {
         dictApi.clearCache()
-        log("[OK] Da xoa cache tu dien")
+        log("✓ Đã xoá bộ nhớ đệm từ điển")
         refreshUI()
     }
 
-    private fun toggleExport() {
-        if (exportJob?.isActive == true) {
-            exportJob?.cancel()
-            btnExport.text = "Export"
-            btnExport.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_export, 0, 0, 0)
-            log("[X] Da dung export")
-            return
-        }
-        startExport()
+    private fun resetToExportState() {
+        layoutOpenAnki.visibility = View.GONE
+        btnExport.visibility = View.VISIBLE
+        layoutProgress.visibility = View.GONE
+        progressBar.progress = 0
+        tvProgress.text = "0%"
+    }
+
+    private fun stopExport() {
+        exportJob?.cancel()
+        btnStopExport.visibility = View.GONE
+        btnExport.visibility = View.VISIBLE
+        log("✕ Đã dừng xuất")
     }
 
     private fun startExport() {
-        btnExport.text = "Dung"
-        btnExport.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_stop, 0, 0, 0)
-        btnOpenAnki.visibility = View.INVISIBLE
+        // Show stop button, hide export button
+        btnExport.visibility = View.GONE
+        btnStopExport.visibility = View.VISIBLE
+        layoutOpenAnki.visibility = View.GONE
+        layoutProgress.visibility = View.VISIBLE
+        progressBar.progress = 0
+        tvProgress.text = "0%"
         expandLog()
 
-        val selectedBook = spinnerBooks.selectedItem?.toString() ?: "Tat ca"
-        val bookFilter = if (selectedBook == "Tat ca") null else {
+        val selectedBook = spinnerBooks.selectedItem?.toString() ?: "Tất cả"
+        val bookFilter = if (selectedBook == "Tất cả") null else {
             selectedBook.replace(Regex("\\s*\\(\\d+\\)$"), "")
         }
         val mwKey = prefs.getString("mw_key", "") ?: ""
 
         exportJob = CoroutineScope(Dispatchers.IO).launch {
             try {
-                uiLog("[>] Dang doc tu vung...")
+                uiLog("▶ Đang đọc từ vựng...")
 
                 val words = vocabReader.getWords(bookFilter)
                 if (words.isEmpty()) {
-                    uiLog("[!] Khong co tu nao")
+                    uiLog("⚠ Không có từ nào")
                     resetExportBtn()
                     return@launch
                 }
-                uiLog("[>] Tim thay ${words.size} tu")
+                uiLog("▶ Tìm thấy ${words.size} từ")
 
                 // Lookup
-                uiLog("[>] Dang tra tu dien...")
+                uiLog("▶ Đang tra từ điển...")
                 if (mwKey.isBlank()) {
-                    uiLog("[i] Chua co MW key, dung Free Dictionary API")
+                    uiLog("ℹ Chưa có MW key, đang dùng Free Dictionary API")
                 }
 
                 for ((i, w) in words.withIndex()) {
@@ -249,13 +271,23 @@ class MainActivity : AppCompatActivity() {
                     w.dict = dictApi.lookup(w.word, mwKey)
                     if (i % 10 == 0) dictApi.saveCache()
                     if (i % 3 == 0) delay(300)
+
+                    // Update progress
+                    val percent = ((i + 1) * 50) / words.size // 0-50% for lookup
+                    withContext(Dispatchers.Main) {
+                        progressBar.progress = percent
+                        tvProgress.text = "$percent% — Tra từ điển: ${w.word}"
+                    }
                 }
                 dictApi.saveCache()
 
                 if (!isActive) { resetExportBtn(); return@launch }
 
                 // Export
-                uiLog("[>] Dang tao file .apkg...")
+                uiLog("▶ Đang tạo file .apkg...")
+                withContext(Dispatchers.Main) {
+                    tvProgress.text = "50% — Đang tạo file..."
+                }
 
                 val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
                 val outputDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
@@ -263,26 +295,37 @@ class MainActivity : AppCompatActivity() {
 
                 exporter.export(words, outputFile, listener = object : AnkiExporter.ProgressListener {
                     override fun onProgress(current: Int, total: Int, word: String, status: String) {
-                        runOnUiThread { log("  [$current/$total] $word -- $status") }
+                        val percent = 50 + (current * 50) / total // 50-100% for export
+                        runOnUiThread {
+                            log("  [$current/$total] $word — $status")
+                            progressBar.progress = percent
+                            tvProgress.text = "$percent% — Xuất: $word"
+                        }
                     }
                 })
 
                 lastExportFile = outputFile
 
                 withContext(Dispatchers.Main) {
-                    log("[OK] Da tao: ${outputFile.name}")
-                    log("[>] Luu tai: ${outputFile.absolutePath}")
-                    log("[>] ${words.size} card, ${outputFile.length() / 1024} KB")
-                    btnOpenAnki.visibility = View.VISIBLE
-                    resetExportBtn()
+                    progressBar.progress = 100
+                    tvProgress.text = "100% — Hoàn tất!"
+                    log("✓ Đã tạo: ${outputFile.name}")
+                    log("▶ Lưu tại: ${outputFile.absolutePath}")
+                    log("▶ ${words.size} thẻ, ${outputFile.length() / 1024} KB")
+
+                    // Show Anki row, hide export/stop
+                    btnStopExport.visibility = View.GONE
+                    btnExport.visibility = View.GONE
+                    layoutOpenAnki.visibility = View.VISIBLE
+
                     refreshUI()
                 }
 
             } catch (e: CancellationException) {
-                uiLog("[X] Export da dung")
+                uiLog("✕ Đã dừng xuất")
                 resetExportBtn()
             } catch (e: Exception) {
-                uiLog("[!] Loi: ${e.message}")
+                uiLog("⚠ Lỗi: ${e.message}")
                 resetExportBtn()
             }
         }
@@ -290,8 +333,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun resetExportBtn() {
         runOnUiThread {
-            btnExport.text = "Export"
-            btnExport.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_export, 0, 0, 0)
+            btnStopExport.visibility = View.GONE
+            btnExport.visibility = View.VISIBLE
         }
     }
 
@@ -308,10 +351,10 @@ class MainActivity : AppCompatActivity() {
                 startActivity(intent)
             } catch (_: Exception) {
                 intent.setPackage(null)
-                startActivity(Intent.createChooser(intent, "Mo bang..."))
+                startActivity(Intent.createChooser(intent, "Mở bằng..."))
             }
         } catch (e: Exception) {
-            log("[!] Khong mo duoc AnkiDroid: ${e.message}")
+            log("⚠ Không mở được AnkiDroid: ${e.message}")
         }
     }
 
@@ -323,7 +366,7 @@ class MainActivity : AppCompatActivity() {
         logLines.add(msg)
         if (logLines.size > 100) logLines.removeAt(0)
         tvLog.text = logLines.joinToString("\n")
-        tvLogTitle.text = "Log (${logLines.size})"
+        tvLogTitle.text = "Nhật ký (${logLines.size})"
 
         // Auto scroll
         val scrollView = findViewById<ScrollView>(R.id.scrollView)

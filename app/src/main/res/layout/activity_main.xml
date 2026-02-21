@@ -84,7 +84,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Thong ke"
+                    android:text="Thống kê"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     android:textColor="#000000" />
@@ -125,7 +125,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Merriam-Webster API Key"
+                    android:text="Khóa API Merriam-Webster"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     android:textColor="#000000" />
@@ -144,7 +144,7 @@
                 style="@style/BtnFilled"
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
-                android:text="Thay doi API Key" />
+                android:text="Thay đổi API Key" />
 
             <LinearLayout
                 android:id="@+id/layoutKeyInput"
@@ -158,7 +158,7 @@
                     android:id="@+id/etApiKey"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Nhap API key..."
+                    android:hint="Nhập API key..."
                     android:textSize="14sp"
                     android:inputType="text"
                     android:singleLine="true"
@@ -173,7 +173,7 @@
                     style="@style/BtnFilled"
                     android:layout_width="match_parent"
                     android:layout_height="44dp"
-                    android:text="Luu Key" />
+                    android:text="Lưu Key" />
             </LinearLayout>
         </LinearLayout>
 
@@ -202,7 +202,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Loc theo sach"
+                    android:text="Lọc theo sách"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     android:textColor="#000000" />
@@ -216,7 +216,7 @@
                 android:padding="10dp" />
         </LinearLayout>
 
-        <!-- Action Grid Row 1 -->
+        <!-- Export Row: Export + Dừng (2 columns) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -230,9 +230,59 @@
                 android:layout_height="56dp"
                 android:layout_weight="1"
                 android:layout_marginEnd="6dp"
-                android:text="Export"
+                android:text="Xuất từ vựng"
                 android:drawableStart="@drawable/ic_export"
                 android:drawablePadding="6dp" />
+
+            <Button
+                android:id="@+id/btnStopExport"
+                style="@style/BtnFilled"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:text="Dừng"
+                android:drawableStart="@drawable/ic_stop"
+                android:drawablePadding="6dp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Progress Bar -->
+        <LinearLayout
+            android:id="@+id/layoutProgress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="8dp"
+            android:visibility="gone">
+
+            <ProgressBar
+                android:id="@+id/progressBar"
+                style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:max="100"
+                android:progress="0"
+                android:progressDrawable="@android:drawable/progress_horizontal" />
+
+            <TextView
+                android:id="@+id/tvProgress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:textColor="#555555"
+                android:paddingTop="4dp"
+                android:text="0%" />
+        </LinearLayout>
+
+        <!-- Open Anki Row (shown after export) -->
+        <LinearLayout
+            android:id="@+id/layoutOpenAnki"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="8dp"
+            android:visibility="gone">
 
             <Button
                 android:id="@+id/btnOpenAnki"
@@ -240,11 +290,21 @@
                 android:layout_width="0dp"
                 android:layout_height="56dp"
                 android:layout_weight="1"
-                android:layout_marginStart="6dp"
-                android:text="Mo Anki"
+                android:layout_marginEnd="6dp"
+                android:text="Thêm vào Anki"
                 android:drawableStart="@drawable/ic_open"
-                android:drawablePadding="6dp"
-                android:visibility="invisible" />
+                android:drawablePadding="6dp" />
+
+            <Button
+                android:id="@+id/btnNewExport"
+                style="@style/BtnFilled"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:text="Xuất lại"
+                android:drawableStart="@drawable/ic_refresh"
+                android:drawablePadding="6dp" />
         </LinearLayout>
 
         <!-- Action Grid Row 2 -->
@@ -261,7 +321,7 @@
                 android:layout_height="56dp"
                 android:layout_weight="1"
                 android:layout_marginEnd="6dp"
-                android:text="Xoa cache"
+                android:text="Xoá bộ nhớ đệm"
                 android:drawableStart="@drawable/ic_trash"
                 android:drawablePadding="6dp" />
 
@@ -272,7 +332,7 @@
                 android:layout_height="56dp"
                 android:layout_weight="1"
                 android:layout_marginStart="6dp"
-                android:text="Lam moi"
+                android:text="Làm mới"
                 android:drawableStart="@drawable/ic_refresh"
                 android:drawablePadding="6dp" />
         </LinearLayout>
@@ -303,7 +363,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Log"
+                    android:text="Nhật ký"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     android:textColor="#000000" />
