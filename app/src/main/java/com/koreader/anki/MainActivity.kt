@@ -370,7 +370,7 @@ class MainActivity : AppCompatActivity() {
         logLines.add(msg)
         if (logLines.size > 100) logLines.removeAt(0)
         tvLog.text = logLines.joinToString("\n")
-        tvLogTitle.text = "Nhật ký (${logLines.size})"
+        tvLogTitle.text = "Log (${logLines.size})"
 
         // Auto scroll
         val scrollView = findViewById<ScrollView>(R.id.scrollView)

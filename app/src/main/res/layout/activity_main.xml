@@ -20,8 +20,8 @@
             android:paddingBottom="16dp">
 
             <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
                 android:src="@mipmap/ic_launcher"
                 android:layout_marginEnd="10dp" />
 
@@ -125,7 +125,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Khóa API Merriam-Webster"
+                    android:text="API Key Merriam-Webster"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     android:textColor="#000000" />
@@ -343,7 +343,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Nhật ký"
+                    android:text="Log"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     android:textColor="#000000" />
