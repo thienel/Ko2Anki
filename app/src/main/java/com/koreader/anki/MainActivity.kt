@@ -239,7 +239,6 @@ class MainActivity : AppCompatActivity() {
         layoutProgress.visibility = View.VISIBLE
         progressBar.progress = 0
         tvProgress.text = "0%"
-        expandLog()
 
         val selectedBook = spinnerBooks.selectedItem?.toString() ?: "Tất cả"
         val bookFilter = if (selectedBook == "Tất cả") null else {
