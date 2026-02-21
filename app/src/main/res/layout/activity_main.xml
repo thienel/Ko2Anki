@@ -263,7 +263,7 @@
                 android:layout_height="8dp"
                 android:max="100"
                 android:progress="0"
-                android:progressDrawable="@android:drawable/progress_horizontal" />
+                android:progressDrawable="@drawable/progress_bar_style" />
 
             <TextView
                 android:id="@+id/tvProgress"
