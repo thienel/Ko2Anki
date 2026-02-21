@@ -152,14 +152,14 @@ class DictionaryApi(private val context: Context) {
                             if (tag == "text" && definitions.size < 3) {
                                 var defText = dtArr[1].asString
                                 defText = defText.replace("{bc}", "").trim()
-                                defText = defText.replace(Regex("\\{[a-z_]+\\|([^|]*)\\|[^}]*}"), "$1")
-                                defText = defText.replace(Regex("\\{/?[a-z_]+}"), "")
+                                defText = defText.replace(Regex("\\{[a-z_]+\\|([^|]*)\\|[^\\}]*\\}"), "$1")
+                                defText = defText.replace(Regex("\\{/?[a-z_]+\\}"), "")
                                 if (defText.isNotBlank()) definitions.add(defText)
                             } else if (tag == "vis") {
                                 val visList = dtArr[1].asJsonArray
                                 for (vis in visList) {
                                     var ex = vis.asJsonObject.get("t")?.asString ?: ""
-                                    ex = ex.replace(Regex("\\{/?[a-z_]+}"), "")
+                                    ex = ex.replace(Regex("\\{/?[a-z_]+\\}"), "")
                                     if (ex.isNotBlank()) examples.add(ex)
                                 }
                             }
