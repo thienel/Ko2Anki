@@ -178,10 +178,20 @@ class MainActivity : AppCompatActivity() {
         // MW Key
         val key = prefs.getString("mw_key", "") ?: ""
         if (key.isNotBlank()) {
-            tvMwStatus.text = "✓ Đã lưu key (${key.take(8)}...)"
+            tvMwStatus.text = buildString {
+                append("Trạng thái: ✓ Đã lưu\n")
+                append("Key: ${key.take(8)}...\n")
+                append("Nguồn: Merriam-Webster\n")
+                append("Dự phòng: Free Dictionary")
+            }
             etApiKey.setText(key)
         } else {
-            tvMwStatus.text = "⚠ Chưa có key — đang dùng Free Dictionary API\nĐăng ký miễn phí: dictionaryapi.com/register"
+            tvMwStatus.text = buildString {
+                append("Trạng thái: ⚠ Chưa có key\n")
+                append("Nguồn: Free Dictionary API\n")
+                append("Đăng ký miễn phí tại:\n")
+                append("dictionaryapi.com/register")
+            }
         }
 
         // Books
