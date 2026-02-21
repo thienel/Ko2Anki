@@ -277,6 +277,9 @@ class MainActivity : AppCompatActivity() {
                     val d = w.dict
                     val audioTag = if (d.audioUrl.isNotBlank()) "🔊" else "🔇"
                     uiLog("  [${i + 1}/${words.size}] ${w.word} — ${d.source} $audioTag")
+                    if (dictApi.lastError.isNotBlank() && i < 3) {
+                        uiLog("    ⚠ ${dictApi.lastError}")
+                    }
                     if (i % 10 == 0) dictApi.saveCache()
                     if (i % 3 == 0) delay(300)
 

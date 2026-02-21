@@ -52,6 +52,8 @@ class DictionaryApi(private val context: Context) {
     }
 
     fun cacheSize(): Int = cache.size
+    var lastError: String = ""
+        private set
 
     fun lookup(word: String, mwKey: String): DictResult {
         val key = word.lowercase().trim()
@@ -59,6 +61,7 @@ class DictionaryApi(private val context: Context) {
 
         var result: DictResult? = null
         var source = "none"
+        lastError = ""
 
         // 1. Merriam-Webster
         if (mwKey.isNotBlank()) {
@@ -66,8 +69,12 @@ class DictionaryApi(private val context: Context) {
                 result = lookupMW(key, mwKey)
                 if (result != null && result.definition.isNotBlank()) {
                     source = "MW"
+                } else {
+                    lastError = "MW: no definition found"
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) {
+                lastError = "MW error: ${e.message}"
+            }
         }
 
         // 2. Fallback: Free Dictionary
@@ -76,9 +83,11 @@ class DictionaryApi(private val context: Context) {
                 val fdResult = lookupFreeDict(key)
                 if (fdResult != null && fdResult.definition.isNotBlank()) {
                     result = fdResult
-                    source = "FreeDict"
+                    source = if (lastError.isNotBlank()) "FreeDict (MW failed)" else "FreeDict"
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) {
+                if (lastError.isBlank()) lastError = "FreeDict error: ${e.message}"
+            }
         }
 
         val final = (result ?: DictResult()).copy(source = source)
