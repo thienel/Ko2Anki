@@ -42,7 +42,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var layoutProgress: LinearLayout
     private lateinit var progressBar: ProgressBar
     private lateinit var tvProgress: TextView
-    private lateinit var layoutOpenAnki: LinearLayout
     private lateinit var btnOpenAnki: Button
     private lateinit var btnNewExport: Button
     private lateinit var btnClearCache: Button
@@ -85,7 +84,6 @@ class MainActivity : AppCompatActivity() {
         layoutProgress = findViewById(R.id.layoutProgress)
         progressBar = findViewById(R.id.progressBar)
         tvProgress = findViewById(R.id.tvProgress)
-        layoutOpenAnki = findViewById(R.id.layoutOpenAnki)
         btnOpenAnki = findViewById(R.id.btnOpenAnki)
         btnNewExport = findViewById(R.id.btnNewExport)
         btnClearCache = findViewById(R.id.btnClearCache)
@@ -216,7 +214,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun resetToExportState() {
-        layoutOpenAnki.visibility = View.GONE
+        btnOpenAnki.visibility = View.GONE
+        btnNewExport.visibility = View.GONE
         layoutExportRow.visibility = View.VISIBLE
         btnExport.text = "Xuất từ vựng"
         btnExport.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_export, 0, 0, 0)
@@ -240,7 +239,8 @@ class MainActivity : AppCompatActivity() {
         // Toggle export button to "Dừng"
         btnExport.text = "Dừng xuất"
         btnExport.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_stop, 0, 0, 0)
-        layoutOpenAnki.visibility = View.GONE
+        btnOpenAnki.visibility = View.GONE
+        btnNewExport.visibility = View.GONE
         layoutProgress.visibility = View.VISIBLE
         progressBar.progress = 0
         tvProgress.text = "0%"
@@ -317,9 +317,10 @@ class MainActivity : AppCompatActivity() {
                     log("▶ Lưu tại: ${outputFile.absolutePath}")
                     log("▶ ${words.size} thẻ, ${outputFile.length() / 1024} KB")
 
-                    // Hide export row, show Anki row below progress bar
+                    // Hide export row, show Anki + re-export buttons
                     layoutExportRow.visibility = View.GONE
-                    layoutOpenAnki.visibility = View.VISIBLE
+                    btnOpenAnki.visibility = View.VISIBLE
+                    btnNewExport.visibility = View.VISIBLE
 
                     refreshUI()
                 }
