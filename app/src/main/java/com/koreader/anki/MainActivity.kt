@@ -49,6 +49,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var layoutLogHeader: LinearLayout
     private lateinit var ivLogArrow: ImageView
     private lateinit var tvLogTitle: TextView
+    private lateinit var btnClearLog: Button
     private lateinit var tvLog: TextView
 
     private var lastExportFile: File? = null
@@ -91,6 +92,7 @@ class MainActivity : AppCompatActivity() {
         layoutLogHeader = findViewById(R.id.layoutLogHeader)
         ivLogArrow = findViewById(R.id.ivLogArrow)
         tvLogTitle = findViewById(R.id.tvLogTitle)
+        btnClearLog = findViewById(R.id.btnClearLog)
         tvLog = findViewById(R.id.tvLog)
 
         btnToggleKey.setOnClickListener { toggleKeyInput() }
@@ -101,6 +103,7 @@ class MainActivity : AppCompatActivity() {
         btnClearCache.setOnClickListener { clearCache() }
         btnRefresh.setOnClickListener { refreshUI(); log("-- Đã làm mới --") }
         layoutLogHeader.setOnClickListener { toggleLog() }
+        btnClearLog.setOnClickListener { clearLog() }
     }
 
     private fun requestPermissions() {
@@ -372,6 +375,12 @@ class MainActivity : AppCompatActivity() {
     // ── Log ──
 
     private val logLines = mutableListOf<String>()
+
+    private fun clearLog() {
+        logLines.clear()
+        tvLog.text = ""
+        tvLogTitle.text = "Log"
+    }
 
     private fun log(msg: String) {
         logLines.add(msg)
