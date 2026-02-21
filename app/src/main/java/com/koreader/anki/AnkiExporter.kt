@@ -96,7 +96,8 @@ class AnkiExporter(private val context: Context) {
                     val ext = if (d.audioUrl.contains(".ogg")) "ogg" else "mp3"
                     val audioFile = File(tempDir, mediaIdx.toString())
                     downloadFile(d.audioUrl, audioFile)
-                    val filename = "${w.word.lowercase().replace(" ", "_")}.$ext"
+                    val safeName = w.word.lowercase().replace(Regex("[^a-z0-9]"), "_")
+                    val filename = "${safeName}_$mediaIdx.$ext"
                     mediaFiles[mediaIdx] = audioFile
                     audioField = "[sound:$filename]"
                     mediaMapping[filename] = mediaIdx
