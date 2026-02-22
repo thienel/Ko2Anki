@@ -290,7 +290,7 @@
         <!-- Xuất lại (full width, below progress bar, shown after export) -->
         <Button
             android:id="@+id/btnNewExport"
-            style="@style/BtnFilled"
+            style="@style/BtnOutline"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginBottom="8dp"
@@ -308,7 +308,7 @@
 
             <Button
                 android:id="@+id/btnClearCache"
-                style="@style/BtnFilled"
+                style="@style/BtnOutline"
                 android:layout_width="0dp"
                 android:layout_height="56dp"
                 android:layout_weight="1"
@@ -319,7 +319,7 @@
 
             <Button
                 android:id="@+id/btnRefresh"
-                style="@style/BtnFilled"
+                style="@style/BtnOutline"
                 android:layout_width="0dp"
                 android:layout_height="56dp"
                 android:layout_weight="1"
