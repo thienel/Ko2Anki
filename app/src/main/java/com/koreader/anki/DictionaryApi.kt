@@ -98,10 +98,16 @@ class DictionaryApi(private val context: Context) {
     private fun lookupMW(word: String, apiKey: String): DictResult? {
         val url = "https://www.dictionaryapi.com/api/v3/references/learners/json/$word?key=$apiKey"
         val json = httpGet(url) ?: return null
+        val trimmed = json.trim()
 
-        val element = gson.fromJson(json, com.google.gson.JsonElement::class.java)
+        // MW returns plain text if key is invalid
+        if (!trimmed.startsWith("[") && !trimmed.startsWith("{")) {
+            throw Exception("MW: $trimmed")
+        }
+
+        val element = gson.fromJson(trimmed, com.google.gson.JsonElement::class.java)
         if (!element.isJsonArray) {
-            throw Exception("MW API key không hợp lệ hoặc sai dictionary type (cần Learner's Dictionary key)")
+            throw Exception("MW: phản hồi không hợp lệ")
         }
         val array = element.asJsonArray
 
