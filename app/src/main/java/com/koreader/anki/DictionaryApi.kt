@@ -98,7 +98,12 @@ class DictionaryApi(private val context: Context) {
     private fun lookupMW(word: String, apiKey: String): DictResult? {
         val url = "https://www.dictionaryapi.com/api/v3/references/learners/json/$word?key=$apiKey"
         val json = httpGet(url) ?: return null
-        val array = gson.fromJson(json, JsonArray::class.java) ?: return null
+
+        val element = gson.fromJson(json, com.google.gson.JsonElement::class.java)
+        if (!element.isJsonArray) {
+            throw Exception("MW API key không hợp lệ hoặc sai dictionary type (cần Learner's Dictionary key)")
+        }
+        val array = element.asJsonArray
 
         if (array.size() == 0) return null
         // MW returns strings (suggestions) if not found
